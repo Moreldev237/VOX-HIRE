@@ -8,25 +8,25 @@ L’utilisateur parle, l’IA analyse ses réponses, pose des questions adaptée
 
 ##  Architecture globale
 
-🎤 Microphone (stream audio)
+-🎤 Microphone (stream audio)
 ↓
-🔎 Voice Activity Detection (VAD)
+-🔎 Voice Activity Detection (VAD)
 ↓
-⚡ Streaming Speech-to-Text (STT)
+-⚡ Streaming Speech-to-Text (STT)
 ↓
-🧠 Intent & Emotion Detection
+-🧠 Intent & Emotion Detection
 ↓
-🧩 Context Builder (CV + Job + History)
+-🧩 Context Builder (CV + Job + History)
 ↓
-🎯 Interview Engine
+-🎯 Interview Engine
 ↓
-🧠 LLM (raisonnement + génération)
+-🧠 LLM (raisonnement + génération)
 ↓
-📊 Scoring Engine
+-📊 Scoring Engine
 ↓
-🗣️ Text-to-Speech (TTS)
+-🗣️ Text-to-Speech (TTS)
 ↓
-🔈 Speaker
+-🔈 Speaker
 
 
 
@@ -43,12 +43,12 @@ L’utilisateur parle, l’IA analyse ses réponses, pose des questions adaptée
 
 ##  Structure du projet
 backend/
-├── users/  Authentification & profils
-├── interviews/  Sessions d’entretien
-├── audio/  Gestion du flux audio + VAD
-├── ai_engine/  STT, LLM, Intent detection
-├── scoring/  Évaluation & feedback
-├── realtime/  WebSocket (Channels)
+-users/  Authentification & profils
+-interviews/  Sessions d’entretien
+- audio/  Gestion du flux audio + VAD
+- ai_engine/  STT, LLM, Intent detection
+-scoring/  Évaluation & feedback
+-realtime/  WebSocket (Channels)
 
 
 
