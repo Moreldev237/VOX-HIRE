@@ -93,3 +93,10 @@ Projet conçu pour construire une IA de recrutement vocale moderne, scalable et 
 **Auteur : MORELDEV237**
 
 
+# lancer simultanément
+## Django HTTP → python manage.py runserver
+## ASGI WebSocket → uvicorn VOX_HIRE.asgi:application --reload
+## Celery worker → celery -A VOX_HIRE worker -l info
+## Redis → redis-server
+
+**💡 Astuce : tu peux utiliser tmux ou screen pour tout garder en parallèle.**

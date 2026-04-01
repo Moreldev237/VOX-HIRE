@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" class="scroll-smooth">
+<head>
+    {%load static%}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VOX-HIRE - Plateforme d'Entretien IA Cameroun{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        lime: {
+                            500: '#84cc16',
+                            600: '#65a30d',
+                            700: '#4d7c0f'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body class="bg-gradient-to-br from-white to-slate-50 min-h-screen font-sans antialiased">
+    <!-- Cameroon Flag Header -->
+    <div class="bg-lime-600 text-white py-2 px-4 flex items-center gap-2">
+        <div class="w-4 h-3 bg-green-600 rounded-sm"></div>
+        <div class="w-4 h-3 bg-red-600 mx-0.5 rounded-sm"></div>
+        <span class="text-xs font-bold">VOX-HIRE 🇨🇲</span>
+        <div class="ml-auto flex items-center gap-2 text-xs">
+            <span>FR/EN</span>
+            <i id="user-icon" class="fas fa-user-circle text-lg cursor-pointer"></i>
+        </div>
+    </div>
+
+    <!-- Mobile-first Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-lime-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <a href="/" class="flex items-center gap-2 font-bold text-xl text-lime-700">
+                        <i class="fas fa-microphone text-2xl"></i>
+                        VOX-HIRE
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="/" class="text-gray-700 hover:text-lime-600 font-medium">Accueil</a>
+                    <a href="/dashboard/" id="dashboard-link" class="text-gray-700 hover:text-lime-600 font-medium hidden">Tableau de bord</a>
+                    <a href="/dashboard/" id="profile-link" class="text-gray-700 hover:text-lime-600 font-medium hidden">Profil</a>
+                    <button id="logout-btn" class="hidden bg-lime-600 text-white px-4 py-2 rounded-lg hover:bg-lime-700 font-medium hidden">Déconnexion</button>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-700 hover:text-lime-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-lime-100">
+            <div class="px-4 pt-2 pb-3 space-y-1">
+                <a href="/" class="block px-3 py-2 text-gray-700 hover:text-lime-600 font-medium">Accueil</a>
+                <a href="/dashboard/" id="mobile-dashboard" class="block px-3 py-2 text-gray-700 hover:text-lime-600 font-medium hidden">Tableau de bord</a>
+                <a href="/dashboard/" id="mobile-profile" class="block px-3 py-2 text-gray-700 hover:text-lime-600 font-medium hidden">Profil</a>
+                <button id="mobile-logout" class="w-full text-left px-3 py-2 text-gray-700 hover:text-lime-600 font-medium hidden">Déconnexion</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        {% for message in messages %}
+        <div class="bg-lime-100 border border-lime-200 text-lime-800 px-4 py-3 rounded-lg mb-4">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-lime-100 mt-20">
+        <div class="max-w-7xl mx-auto px-4 py-8 text-center text-sm text-gray-600">
+            <p>&copy; 2024 VOX-HIRE Cameroun. Plateforme d'entretiens IA pour recruteurs et candidats. 🇨🇲</p>
+        </div>
+    </footer>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl flex flex-col items-center gap-4">
+            <div class="w-12 h-12 border-4 border-lime-600 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-lg font-bold text-lime-700">Chargement...</p>
+        </div>
+    </div>
+</body>
+</html>

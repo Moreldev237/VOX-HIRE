@@ -1,7 +1,9 @@
-
+import os
 from pathlib import Path
-
+from dotenv import load_dotenv
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
+load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -9,12 +11,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-a^w+ya*b&7@)_#576xf_3ky9678wh6g8*=!ppj1jvg)$f!k)%@'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
 
 
 # Application definition
@@ -26,10 +28,18 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    #app tierces
     'rest_framework',
     'rest_framework_simplejwt',
     'drf_spectacular',
     'users',
+    'channels',
+    'interviews',
+    'audio',
+    'ai_engine',
+    'scoring',
+    'realtime',
+    'corsheaders'
 ]
 
 MIDDLEWARE = [
@@ -40,6 +50,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
 ]
 
 REST_FRAMEWORK = {
@@ -57,10 +68,11 @@ ROOT_URLCONF = 'VOX_HIRE.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'frontend'], 
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -70,6 +82,18 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'VOX_HIRE.wsgi.application'
+
+ASGI_APPLICATION = 'VOX_HIRE.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            
+            "hosts": [('127.0.0.1', 6379)],
+        },
+    },
+}
 
 from datetime import timedelta
 
@@ -94,12 +118,12 @@ SPECTACULAR_SETTINGS = {
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'voxhire_db',         # nom de la base
-        'USER': 'voxhire_user',       #  utilisateur PostgreSQL
-        'PASSWORD': 'MotDePasseSecurise123!',
-        'HOST': 'localhost',          
-        'PORT': '5432',              
+'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DB_NAME', 'voxhire_db'),
+        'USER': os.getenv('DB_USER', 'voxhire_user'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'MotDePasseSecurise123!'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '5432'),
     }
 }
 
@@ -139,4 +163,18 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [
+    BASE_DIR / 'frontend' / 'static', 
+]
+
+# Celery Configuration
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+
+APPEND_SLASH = False
+
+CORS_ALLOW_ALL_ORIGINS = True
