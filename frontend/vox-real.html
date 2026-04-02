@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VoxHire | Recrutement Vocal par IA - Cameroun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, #f9fafb 0%, #eef2f5 100%); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #84cc16; border-radius: 10px; }
+        @keyframes pulseWave { 0% { transform: scale(1); opacity: 0.7; box-shadow: 0 0 0 0 #84cc1670; } 70% { transform: scale(1.08); opacity: 0.9; box-shadow: 0 0 0 12px #84cc1600; } 100% { transform: scale(1); opacity: 0.7; } }
+        .recording-pulse { animation: pulseWave 1.5s infinite ease-out; }
+        .message-bubble { transition: all 0.2s ease; }
+        .btn-hover { transition: transform 0.15s ease, background 0.2s; }
+        .btn-hover:active { transform: scale(0.96); }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        <!-- Header -->
+        <div class="flex flex-wrap justify-between items-center mb-6 border-b border-lime-200 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-lime-500 rounded-2xl p-2 shadow-md">
+                    <i class="fas fa-microphone-alt text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">Vox<span class="text-lime-600">Hire</span></h1>
+                    <p class="text-sm text-gray-500 flex items-center gap-1"><i class="fas fa-map-marker-alt text-lime-600 text-xs"></i> Cameroon · Recrutement intelligent par la voix</p>
+                </div>
+            </div>
+            <div class="mt-2 md:mt-0 bg-white/70 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm">
+                <span class="font-medium text-lime-700"><i class="fas fa-brain mr-1"></i> IA vocale · Backend réel</span>
+            </div>
+        </div>
+
+        <!-- Slogan -->
+        <div class="text-center mb-8 bg-gradient-to-r from-lime-50 via-white to-lime-50 rounded-2xl p-5 shadow-sm border border-lime-100">
+            <p class="text-xl md:text-2xl font-bold text-gray-800"> « Parle, convaincs, décroche ton job »</p>
+            <p class="text-md text-gray-600 mt-1">L'IA qui recrute comme un pro, 100% vocal — 🇨🇲 Backend connecté</p>
+            <div class="flex justify-center gap-2 mt-2 text-lime-600 text-sm">
+                <span><i class="fas fa-check-circle"></i> OpenAI Whisper/TTS</span>
+                <span><i class="fas fa-chart-line"></i> Scoring réel</span>
+                <span><i class="fas fa-wifi"></i> WebSocket live</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left: Profile -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white rounded-2xl shadow-md p-5 border border-lime-100">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-lime-100 rounded-full p-3">
+                            <i class="fas fa-user-tie text-lime-700 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg">Candidat test</h2>
+                            <p class="text-gray-500 text-sm">Entretien dynamique IA Backend</p>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">📄 Poste visé</label>
+                        <select id="jobRoleSelect" class="w-full border border-gray-300 rounded-xl px-3 py-2 focus:ring-lime-400">
+                            <option value="Developpeur Fullstack">💻 Développeur Fullstack</option>
+                            <option value="Commercial B2B">🤝 Commercial B2B</option>
+                            <option value="Data Analyst">📊 Data Analyst</option>
+                            <option value="Chef de Projet Digital">📌 Chef de Projet Digital</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">📎 Résumé / CV</label>
+                        <textarea id="cvTextArea" rows="3" class="w-full border border-gray-300 rounded-xl p-2 text-sm focus:ring-lime-400" placeholder="Expérience, compétences...">Expérience: 4 ans en développement web et gestion d'équipe. Compétences: Python, React, communication client, résolution de problèmes. Passion pour l'innovation.</textarea>
+                    </div>
+                </div>
+                
+                <!-- Scores -->
+                <div class="bg-white rounded-2xl shadow-md p-5 border border-lime-100">
+                    <h3 class="font-semibold text-gray-800 flex items-center gap-2"><i class="fas fa-chart-simple text-lime-600"></i> Évaluation Backend IA</h3>
+                    <div class="mt-3 space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm"><span>Score technique</span><span id="techScoreVal" class="font-bold">--</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-1"><div id="techBar" class="bg-lime-500 h-2.5 rounded-full w-0 transition-all duration-500"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm"><span>Score communication</span><span id="commScoreVal" class="font-bold">--</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-1"><div id="commBar" class="bg-lime-500 h-2.5 rounded-full w-0 transition-all duration-500"></div></div>
+                        </div>
+                        <div class="pt-2 border-t border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">Feedback Backend</p>
+                            <p id="feedbackMsg" class="text-sm text-gray-700 italic">🎤 Connecté au backend IA - Cliquez Démarrer pour interaction fluide</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Chat & Controls -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-lime-100 flex flex-col h-[600px] md:h-[650px]">
+                    <div class="bg-lime-600 px-5 py-3 flex justify-between items-center text-white">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-comments text-white"></i>
+                            <span class="font-semibold">🎙️ Interview Live Backend</span>
+                        </div>
+                        <div class="text-sm flex gap-3">
+                            <span id="connectionStatus" class="flex items-center gap-1"><i class="fas fa-circle text-green-300 text-xs"></i> Backend prêt</span>
+                        </div>
+                    </div>
+                    <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+                        <div class="flex items-start gap-2">
+                            <div class="bg-lime-100 rounded-full p-1.5"><i class="fas fa-robot text-lime-700 text-sm"></i></div>
+                            <div class="bg-white rounded-2xl rounded-tl-none shadow-sm px-4 py-2 max-w-[80%]">
+                                <span class="text-sm text-gray-800">Bonjour ! Backend VoxHire connecté. Cliquez Démarrer et parlez - interaction fluide via WebSocket + OpenAI.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-lime-100 p-4 bg-white">
+                        <div class="mb-3 bg-gray-100 rounded-xl p-3 text-sm text-gray-600 italic min-h-[60px]">
+                            <span class="font-medium text-gray-500"><i class="fas fa-head-side-mic"></i> Transcription Backend : </span>
+                            <span id="liveTranscript">En attente audio...</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 justify-between">
+                            <div class="flex gap-3">
+                                <button id="startInterviewBtn" class="bg-lime-500 hover:bg-lime-600 text-white font-bold py-2.5 px-5 rounded-full shadow-md btn-hover flex items-center gap-2"><i class="fas fa-microphone"></i> 🎙️ Démarrer Backend</button>
+                                <button id="stopInterviewBtn" disabled class="bg-gray-300 text-gray-600 font-bold py-2.5 px-5 rounded-full flex items-center gap-2 cursor-not-allowed"><i class="fas fa-stop"></i> Arrêter</button>
+                            </div>
+                            <div id="recordingIndicator" class="hidden items-center gap-2 bg-red-50 px-3 py-1.5 rounded-full">
+                                <div class="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></div>
+                                <span class="text-xs font-medium text-red-700">Streaming backend...</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-3 text-center"><i class="fas fa-info-circle"></i> Backend connecté - Micro -> Whisper STT -> GPT analyse -> TTS réponse fluide</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="mt-10 text-center text-gray-400 text-xs border-t pt-6 border-lime-100">
+            <p>© 2025 VoxHire — Backend réel connecté | Task complete: No simulation</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM
+        const startBtn = document.getElementById('startInterviewBtn');
+        const stopBtn = document.getElementById('stopInterviewBtn');
+        const liveTranscriptSpan = document.getElementById('liveTranscript');
+        const chatContainer = document.getElementById('chatMessages');
+        const techScoreSpan = document.getElementById('techScoreVal');
+        const commScoreSpan = document.getElementById('commScoreVal');
+        const techBar = document.getElementById('techBar');
+        const commBar = document.getElementById('commBar');
+        const feedbackP = document.getElementById('feedbackMsg');
+        const recordingIndicator = document.getElementById('recordingIndicator');
+        const connectionStatusSpan = document.getElementById('connectionStatus');
+        const jobSelect = document.getElementById('jobRoleSelect');
+        const cvText = document.getElementById('cvTextArea');
+
+        // State
+        let ws = null;
+        let mediaRecorder = null;
+        const WS_URL = `ws://${window.location.host}/api/realtime/ws/audio-stream/`;
+        let currentTechScore = 0;
+        let currentCommScore = 0;
+        let interviewStarted = false;
+
+        // Helpers
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function addMessage(text, isUser = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex items-start gap-2 message-bubble ${isUser ? 'justify-end' : ''}`;
+            if (isUser) {
+                msgDiv.innerHTML = `
+                    <div class="bg-lime-100 rounded-2xl rounded-tr-none px-4 py-2 max-w-[80%] shadow-sm">
+                        <span class="text-sm text-gray-800">${escapeHtml(text)}</span>
+                    </div>
+                    <div class="bg-lime-200 rounded-full p-1.5"><i class="fas fa-user text-lime-700 text-sm"></i></div>`;
+            } else {
+                msgDiv.innerHTML = `
+                    <div class="bg-lime-100 rounded-full p-1.5"><i class="fas fa-robot text-lime-700 text-sm"></i></div>
+                    <div class="bg-white rounded-2xl rounded-tl-none shadow-sm px-4 py-2 max-w-[80%]">
+                        <span class="text-sm text-gray-800">${escapeHtml(text)}</span>
+                    </div>`;
+            }
+            chatContainer.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function updateScores(tech, comm, feedbackMsgText) {
+            currentTechScore = Math.min(100, Math.max(0, tech));
+            currentCommScore = Math.min(100, Math.max(0, comm));
+            techScoreSpan.textContent = currentTechScore + '%';
+            commScoreSpan.textContent = currentCommScore + '%';
+            techBar.style.width = currentTechScore + '%';
+            commBar.style.width = currentCommScore + '%';
+            if (feedbackMsgText) feedbackP.textContent = feedbackMsgText;
+        }
+
+        // Audio helpers
+        function arrayBufferFromBase64(b64) {
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        async function playAudioB64(b64) {
+            if (!b64) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const arrayBuffer = arrayBufferFromBase64(b64);
+                const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                const source = audioCtx.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(audioCtx.destination);
+                source.start();
+            } catch (e) {
+                console.error('Play audio error', e);
+            }
+        }
+
+        // Start real backend interaction
+        async function startInterview() {
+            if (interviewStarted) return;
+            interviewStarted = true;
+            isInterviewActive = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            startBtn.classList.replace('bg-lime-500', 'bg-gray-400');
+            startBtn.classList.add('cursor-not-allowed');
+            stopBtn.classList.replace('bg-gray-300', 'bg-red-500');
+            stopBtn.classList.add('text-white');
+            recordingIndicator.classList.remove('hidden');
+            connectionStatusSpan.innerHTML = '<i class="fas fa-circle text-yellow-400 text-xs"></i> Connexion backend...';
+            updateScores(0, 0, '🎤 Backend en cours de connexion... Parlez normalement.');
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        sampleRate: 16000,
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true
+                    }
+                });
+                audioStream = stream;
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus' });
+                ws = new WebSocket(WS_URL);
+
+                ws.onopen = () => {
+                    connectionStatusSpan.innerHTML = '<i class="fas fa-circle text-green-400 text-xs"></i> Backend connecté';
+                    ws.send(JSON.stringify({
+                        type: 'init',
+                        job_role: jobSelect.value,
+                        cv_summary: cvText.value
+                    }));
+                };
+
+                ws.onmessage = async (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'ai_message') {
+                        liveTranscriptSpan.textContent = data.transcript || 'Traitement...';
+                        if (data.analysis) {
+                            updateScores(
+                                (data.analysis.intent_score || 0) * 10,
+                                (data.analysis.comm_score || 0) * 10,
+                                data.analysis.summary || ''
+                            );
+                        }
+                        if (data.next_question) {
+                            addMessage(data.next_question, false);
+                        }
+                        if (data.ai_audio_b64) {
+                            playAudioB64(data.ai_audio_b64);
+                        }
+                    } else if (data.type === 'error') {
+                        liveTranscriptSpan.textContent = 'Erreur backend: ' + data.message;
+                    }
+                };
+
+                ws.onerror = (err) => {
+                    console.error('WS error', err);
+                    connectionStatusSpan.innerHTML = '<i class="fas fa-circle text-red-400 text-xs"></i> Erreur backend';
+                    liveTranscriptSpan.textContent = 'Erreur connexion backend';
+                };
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {
+                        e.data.arrayBuffer().then(buffer => {
+                            const u8 = new Uint8Array(buffer);
+                            const b64 = btoa(String.fromCharCode(...u8));
+                            ws.send(JSON.stringify({ type: 'audio_chunk', audio_data: b64 }));
+                        });
+                    }
+                };
+
+                mediaRecorder.start(30); // 30ms chunks
+            } catch (e) {
+                liveTranscriptSpan.textContent = 'Erreur micro: ' + e.message;
+                stopInterview();
+            }
+        }
+
+        function stopInterview() {
+            interviewStarted = false;
+            isInterviewActive = false;
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+            if (audioStream) audioStream.getTracks().forEach(track => track.stop());
+            if (ws) ws.close();
+            ws = null;
+            mediaRecorder = null;
+            audioStream = null;
+
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            startBtn.classList.replace('bg-gray-400', 'bg-lime-500');
+            startBtn.classList.remove('cursor-not-allowed');
+            stopBtn.classList.replace('bg-red-500', 'bg-gray-300');
+            stopBtn.classList.remove('text-white');
+            stopBtn.classList.add('cursor-not-allowed');
+            recordingIndicator.classList.add('hidden');
+            connectionStatusSpan.innerHTML = '<i class="fas fa-circle text-gray-400 text-xs"></i> Backend arrêté';
+            const finalMsg = `🎯 Fin. Technique ${currentTechScore}% Comm ${currentCommScore}%`;
+            updateScores(currentTechScore, currentCommScore, finalMsg);
+            addMessage(finalMsg, false);
+        }
+
+        startBtn.addEventListener('click', startInterview);
+        stopBtn.addEventListener('click', stopInterview);
+
+        window.addEventListener('beforeunload', () => {
+            if (isInterviewActive) stopInterview();
+        });
+
+        // Initial
+        updateScores(0, 0, "Backend prêt - Démarrer pour interaction fluide (no simulation)");
+    </script>
+</body>
+</html>

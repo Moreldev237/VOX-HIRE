@@ -5,8 +5,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, Sp
 
 urlpatterns = [
     # Frontend pages
-    path('', TemplateView.as_view(template_name='index.html'), name='home'),
-    path('interview/<str:session_id>/', TemplateView.as_view(template_name='interview.html'), name='interview'),
+    path('', TemplateView.as_view(template_name='vox-real.html'), name='vox-real'),
 
     # Admin
     path('admin/', admin.site.urls),
@@ -22,5 +21,4 @@ urlpatterns = [
     path('api/audio/', include('audio.urls')),
     path('api/ai_engine/', include('ai_engine.urls')),
     path('api/scoring/', include('scoring.urls')),
-    path('api/realtime/', include('realtime.urls')),
 ]

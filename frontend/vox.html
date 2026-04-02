@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VoxHire | Recrutement Vocal par IA - Cameroun</title>
+    <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Simple WebSocket polyfill / support -->
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f9fafb 0%, #eef2f5 100%);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #84cc16;
+            border-radius: 10px;
+        }
+        /* Animation de vague pour l'audio */
+        @keyframes pulseWave {
+            0% { transform: scale(1); opacity: 0.7; box-shadow: 0 0 0 0 #84cc1670; }
+            70% { transform: scale(1.08); opacity: 0.9; box-shadow: 0 0 0 12px #84cc1600; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+        .recording-pulse {
+            animation: pulseWave 1.5s infinite ease-out;
+        }
+        .message-bubble {
+            transition: all 0.2s ease;
+        }
+        .interview-card {
+            backdrop-filter: blur(2px);
+        }
+        .btn-hover {
+            transition: transform 0.15s ease, background 0.2s;
+        }
+        .btn-hover:active {
+            transform: scale(0.96);
+        }
+        .gradient-text {
+            background: linear-gradient(120deg, #a3e635, #4d7c0f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        <!-- HEADER avec slogan camerounais -->
+        <div class="flex flex-wrap justify-between items-center mb-6 border-b border-lime-200 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-lime-500 rounded-2xl p-2 shadow-md">
+                    <i class="fas fa-microphone-alt text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">Vox<span class="text-lime-600">Hire</span></h1>
+                    <p class="text-sm text-gray-500 flex items-center gap-1"><i class="fas fa-map-marker-alt text-lime-600 text-xs"></i> Cameroon · Recrutement intelligent par la voix</p>
+                </div>
+            </div>
+            <div class="mt-2 md:mt-0 bg-white/70 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm">
+                <span class="font-medium text-lime-700"><i class="fas fa-brain mr-1"></i> IA vocale · live scoring</span>
+            </div>
+        </div>
+
+        <!-- Slogan captivant style camerounais -->
+        <div class="text-center mb-8 bg-gradient-to-r from-lime-50 via-white to-lime-50 rounded-2xl p-5 shadow-sm border border-lime-100">
+            <p class="text-xl md:text-2xl font-bold text-gray-800"> « Parle, convaincs, décroche ton job »</p>
+            <p class="text-md text-gray-600 mt-1">L'IA qui recrute comme un pro, 100% vocal — 🇨🇲 Made for Cameroonian talents</p>
+            <div class="flex justify-center gap-2 mt-2 text-lime-600 text-sm">
+                <span><i class="fas fa-check-circle"></i> Bilingue FR/EN</span>
+                <span><i class="fas fa-chart-line"></i> Feedback instantané</span>
+                <span><i class="fas fa-headset"></i> Simulation réaliste</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- COLONNE GAUCHE : Profil + CV / Contrôles -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Carte utilisateur -->
+                <div class="bg-white rounded-2xl shadow-md p-5 border border-lime-100">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-lime-100 rounded-full p-3">
+                            <i class="fas fa-user-tie text-lime-700 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg">Candidat test</h2>
+                            <p class="text-gray-500 text-sm">Entretien dynamique IA</p>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">📄 Poste visé</label>
+                        <select id="jobRoleSelect" class="w-full border border-gray-300 rounded-xl px-3 py-2 focus:ring-lime-400 focus:border-lime-400 outline-none">
+                            <option value="Developpeur Fullstack">💻 Développeur Fullstack</option>
+                            <option value="Commercial B2B">🤝 Commercial B2B</option>
+                            <option value="Data Analyst">📊 Data Analyst</option>
+                            <option value="Chef de Projet Digital">📌 Chef de Projet Digital</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">📎 Résumé / CV (texte)</label>
+                        <textarea id="cvTextArea" rows="3" class="w-full border border-gray-300 rounded-xl p-2 text-sm focus:ring-lime-400" placeholder="Expérience, compétences... Ex: 3 ans en Python, leadership, communication...">Expérience: 4 ans en développement web et gestion d'équipe. Compétences: Python, React, communication client, résolution de problèmes. Passion pour l'innovation et le travail collaboratif.</textarea>
+                    </div>
+                </div>
+                
+                <!-- Carte scoring et feedback -->
+                <div class="bg-white rounded-2xl shadow-md p-5 border border-lime-100">
+                    <h3 class="font-semibold text-gray-800 flex items-center gap-2"><i class="fas fa-chart-simple text-lime-600"></i> Évaluation dynamique</h3>
+                    <div class="mt-3 space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm"><span>Score technique</span><span id="techScoreVal" class="font-bold">--</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-1"><div id="techBar" class="bg-lime-500 h-2.5 rounded-full w-0 transition-all duration-500"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm"><span>Score communication</span><span id="commScoreVal" class="font-bold">--</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-1"><div id="commBar" class="bg-lime-500 h-2.5 rounded-full w-0 transition-all duration-500"></div></div>
+                        </div>
+                        <div class="pt-2 border-t border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">Feedback IA</p>
+                            <p id="feedbackMsg" class="text-sm text-gray-700 italic">🎤 Appuyez sur 'Démarrer' pour commencer l'entretien vocal</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conseils / astuces locales -->
+                <div class="bg-lime-50 rounded-xl p-4 border border-lime-200">
+                    <div class="flex gap-2">
+                        <i class="fas fa-bullhorn text-lime-700 mt-0.5"></i>
+                        <span class="text-xs text-gray-700">🎙️ Parlez naturellement comme si vous étiez en face d'un recruteur camerounais. L'IA s'adapte à vos réponses !</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLONNE DROITE : INTERVIEW VOCALE + CHAT -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-lime-100 flex flex-col h-[600px] md:h-[650px]">
+                    <!-- En-tête conversation -->
+                    <div class="bg-lime-600 px-5 py-3 flex justify-between items-center text-white">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-comments text-white"></i>
+                            <span class="font-semibold">🎙️ Interview Simulée</span>
+                        </div>
+                        <div class="text-sm flex gap-3">
+                            <span id="connectionStatus" class="flex items-center gap-1"><i class="fas fa-circle text-green-300 text-xs"></i> Prêt</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Zone messages (historique vocal + IA) -->
+                    <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+                        <div class="flex items-start gap-2">
+                            <div class="bg-lime-100 rounded-full p-1.5"><i class="fas fa-robot text-lime-700 text-sm"></i></div>
+                            <div class="bg-white rounded-2xl rounded-tl-none shadow-sm px-4 py-2 max-w-[80%]">
+                                <span class="text-sm text-gray-800">Bonjour ! Je suis VoxHire, votre IA recruteuse. Prêt(e) à démarrer l'entretien vocal ? Cliquez sur "🎙️ Démarrer l'entretien" et parlez directement. Je vous guiderai pas à pas.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contrôle audio + transcription en temps réel -->
+                    <div class="border-t border-lime-100 p-4 bg-white">
+                        <!-- Transcription en direct -->
+                        <div class="mb-3 bg-gray-100 rounded-xl p-3 text-sm text-gray-600 italic min-h-[60px]">
+                            <span class="font-medium text-gray-500"><i class="fas fa-head-side-mic"></i> Transcription live : </span>
+                            <span id="liveTranscript">En attente de parole...</span>
+                        </div>
+                        
+                        <!-- Boutons & statut enregistrement -->
+                        <div class="flex flex-wrap items-center gap-3 justify-between">
+                            <div class="flex gap-3">
+                                <button id="startInterviewBtn" class="bg-lime-500 hover:bg-lime-600 text-white font-bold py-2.5 px-5 rounded-full shadow-md btn-hover flex items-center gap-2 transition"><i class="fas fa-play"></i> Démarrer l'entretien</button>
+                                <button id="stopInterviewBtn" disabled class="bg-gray-300 text-gray-600 font-bold py-2.5 px-5 rounded-full flex items-center gap-2 cursor-not-allowed"><i class="fas fa-stop"></i> Terminer</button>
+                            </div>
+                            <div id="recordingIndicator" class="hidden items-center gap-2 bg-red-50 px-3 py-1.5 rounded-full">
+                                <div class="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></div>
+                                <span class="text-xs font-medium text-red-700">Enregistrement vocal actif ...</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-3 text-center"><i class="fas fa-info-circle"></i> Parlez après avoir cliqué "Démarrer". L'IA vous répond vocalement et par texte. Feedback en direct.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="mt-10 text-center text-gray-400 text-xs border-t pt-6 border-lime-100">
+            <p>© 2025 VoxHire — Révolutionnez le recrutement au Cameroun grâce à l’IA vocale | <span class="text-lime-600">Slogan: « Ta voix, ton avenir »</span></p>
+        </footer>
+    </div>
+
+    <!-- JavaScript : WebSocket Simulation + gestion vocale (Web Audio API + synthèse vocale TTS et Mock IA) 
+         On simule l'architecture complète : VAD basique, STT (WebSpeech API + fallback), LLM Engine mock, scoring engine.
+         Intégration avec backend simulé via websocket (optionnel), mais pour démonstration fonctionnelle on utilise Web Speech API + TTS + logique métier.
+         Conformément au besoin d'interface réelle, on respecte le flow: Microphone -> VAD (silence detection) -> STT -> LLM (Mock intelligence) -> Scoring + Feedback -> TTS.
+    -->
+    <script>
+        // DOM elements
+        const startBtn = document.getElementById('startInterviewBtn');
+        const stopBtn = document.getElementById('stopInterviewBtn');
+        const liveTranscriptSpan = document.getElementById('liveTranscript');
+        const chatContainer = document.getElementById('chatMessages');
+        const techScoreSpan = document.getElementById('techScoreVal');
+        const commScoreSpan = document.getElementById('commScoreVal');
+        const techBar = document.getElementById('techBar');
+        const commBar = document.getElementById('commBar');
+        const feedbackP = document.getElementById('feedbackMsg');
+        const recordingIndicator = document.getElementById('recordingIndicator');
+        const connectionStatusSpan = document.getElementById('connectionStatus');
+        const jobSelect = document.getElementById('jobRoleSelect');
+        const cvText = document.getElementById('cvTextArea');
+
+        // États
+        let isInterviewActive = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recognition = null;   // Web Speech API (STT)
+        let currentQuestion = "";
+        let conversationHistory = []; // stockage pour contexte
+        let currentTechScore = 0;
+        let currentCommScore = 0;
+        let interviewStarted = false;
+        let activeTimeout = null;        // Backend WebSocket state\n        let ws = null;\n        let mediaRecorder = null;\n        let audioStream = null;\n        const WS_URL = `ws://${window.location.host}/api/realtime/ws/audio-stream/`;
+
+        // Mock d'intent / scoring engine dynamique basé sur mots clés + complexité réponse
+        function evaluateAnswer(userText, questionContext) {
+            // Analyse technique: présence de mots techniques selon poste
+            const job = jobSelect.value;
+            let techKeywords = [];
+            if (job.includes('Développeur') || job.includes('Fullstack')) techKeywords = ['python', 'react', 'javascript', 'api', 'database', 'sql', 'django', 'frontend', 'backend'];
+            else if (job.includes('Commercial')) techKeywords = ['vente', 'négociation', 'clients', 'prospection', 'objectifs', 'relation client', 'business'];
+            else if (job.includes('Data Analyst')) techKeywords = ['sql', 'python', 'pandas', 'visualisation', 'tableau', 'excel', 'statistiques'];
+            else techKeywords = ['gestion', 'agile', 'leadership', 'communication', 'planification', 'risques'];
+            
+            let techScore = 0;
+            let lower = userText.toLowerCase();
+            techKeywords.forEach(kw => { if(lower.includes(kw.toLowerCase())) techScore += 12; });
+            techScore = Math.min(techScore + 20, 95); // base +20
+            if(userText.length > 50) techScore += 5;
+            if(userText.split(' ').length > 20) techScore += 8;
+            techScore = Math.min(Math.floor(techScore), 98);
+            
+            // Communication: fluidité, longueur, clarté, mots de liaison
+            let commScore = 20;
+            if(userText.length > 30) commScore += 15;
+            if(userText.length > 80) commScore += 10;
+            const fluencyWords = ['donc', 'ensuite', 'par ailleurs', 'je pense', 'd’abord', 'premièrement', 'en conclusion'];
+            fluencyWords.forEach(w => { if(lower.includes(w)) commScore += 5; });
+            commScore = Math.min(commScore + 20, 96);
+            // Emulation emotion / intention: si réponse courte, pénalité légère
+            if(userText.split(' ').length < 5) commScore = Math.max(commScore - 15, 25);
+            commScore = Math.min(commScore, 95);
+            return { tech: techScore, comm: commScore };
+        }
+        
+        function updateScores(tech, comm, feedbackMsgText) {
+            currentTechScore = Math.min(100, Math.max(0, tech));
+            currentCommScore = Math.min(100, Math.max(0, comm));
+            techScoreSpan.innerText = currentTechScore + "%";
+            commScoreSpan.innerText = currentCommScore + "%";
+            techBar.style.width = currentTechScore + "%";
+            commBar.style.width = currentCommScore + "%";
+            if(feedbackMsgText) feedbackP.innerText = feedbackMsgText;
+            else feedbackP.innerText = `💡 Score technique ${currentTechScore}% · Communication ${currentCommScore}% — ${currentTechScore+currentCommScore > 130 ? 'Excellent ! Poursuivez.' : 'Continuez à développer vos idées.'}`;
+        }
+        
+        // Génération dynamique de question suivante par IA (LLM mock avec contexte + CV)
+        function generateNextQuestion(lastAnswer, conversationHistoryArr, job, cvContent) {
+            if(!lastAnswer && conversationHistoryArr.length === 1) {
+                return "Pouvez-vous vous présenter brièvement et nous parler de votre parcours professionnel ?";
+            }
+            const lastUserMsg = lastAnswer || "";
+            const lowerAns = lastUserMsg.toLowerCase();
+            if(lowerAns.includes('expérience') || lowerAns.includes('parcours') || lowerAns.includes('travaillé')) {
+                return "Très bien. Selon votre CV, vous avez des compétences intéressantes. Pouvez-vous décrire une situation où vous avez résolu un problème complexe en équipe ?";
+            }
+            if(lowerAns.includes('problème') || lowerAns.includes('résolu') || lowerAns.includes('défi')) {
+                return `Merci. En tant que ${job}, comment gérez-vous les délais serrés et la pression ? Donnez un exemple concret.`;
+            }
+            if(lowerAns.includes('délai') || lowerAns.includes('pression') || lowerAns.includes('stress')) {
+                return "Parfait. Quelle est votre plus grande force professionnelle et comment elle pourrait profiter à notre entreprise ?";
+            }
+            return `D'après votre CV: "${cvContent.substring(0,80)}...". Quelle est votre vision de l'innovation dans le secteur ${job} ?`;
+        }
+        
+        // Ajouter un message dans le chat (côté IA ou user)
+        function addMessage(sender, text, isUser = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex items-start gap-2 message-bubble ${isUser ? 'justify-end' : ''}`;
+            if(isUser) {
+                msgDiv.innerHTML = `
+                    <div class="bg-lime-100 rounded-2xl rounded-tr-none px-4 py-2 max-w-[80%] shadow-sm">
+                        <span class="text-sm text-gray-800">${escapeHtml(text)}</span>
+                    </div>
+                    <div class="bg-lime-200 rounded-full p-1.5"><i class="fas fa-user text-lime-700 text-sm"></i></div>
+                `;
+            } else {
+                msgDiv.innerHTML = `
+                    <div class="bg-lime-100 rounded-full p-1.5"><i class="fas fa-robot text-lime-700 text-sm"></i></div>
+                    <div class="bg-white rounded-2xl rounded-tl-none shadow-sm px-4 py-2 max-w-[80%]">
+                        <span class="text-sm text-gray-800">${escapeHtml(text)}</span>
+                    </div>
+                `;
+            }
+            chatContainer.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if(m === '&') return '&amp;';
+                if(m === '<') return '&lt;';
+                if(m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+        
+        // TTS vocale (synthèse)
+        function speakText(text) {
+            if(!window.speechSynthesis) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 0.95;
+            utterance.pitch = 1.0;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+        
+// Backend audio helpers\n        function arrayBufferFromBase64(b64) {\n            const binary = atob(b64);\n            const bytes = new Uint8Array(binary.length);\n            for (let i = 0; i < binary.length; i++) {\n                bytes[i] = binary.charCodeAt(i);\n            }\n            return bytes.buffer;\n        }\n\n        async function playAudioB64(b64) {\n            if(!b64) return;\n            try {\n                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();\n                const arrayBuffer = arrayBufferFromBase64(b64);\n                const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);\n                const source = audioCtx.createBufferSource();\n                source.buffer = audioBuffer;\n                source.connect(audioCtx.destination);\n                source.start();\n            } catch(e) {\n                console.error('Audio play error', e);\n            }\n        }
+        
+
+        
+        // Démarrer l'entretien complet : microphone + STT + IA
+        async function startInterview() {
+            if(interviewStarted) return;
+            // reset state
+            isInterviewActive = true;
+            interviewStarted = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            startBtn.classList.remove("bg-lime-500", "hover:bg-lime-600");
+            startBtn.classList.add("bg-gray-400", "cursor-not-allowed");
+            stopBtn.classList.remove("bg-gray-300", "cursor-not-allowed", "text-gray-600");
+            stopBtn.classList.add("bg-red-500", "hover:bg-red-600", "text-white");
+            recordingIndicator.classList.remove("hidden");
+            connectionStatusSpan.innerHTML = '<i class="fas fa-circle text-green-400 text-xs"></i> En direct · Micro actif';
+            
+            // Reset scores
+            currentTechScore = 40;
+            currentCommScore = 45;
+            updateScores(40,45, "🎤 Entretien démarré ! Parlez après la question IA.");
+            conversationHistory = [];
+            // Effacer anciens messages sauf le bienvenue?
+            while(chatContainer.children.length > 1) chatContainer.removeChild(chatContainer.lastChild);
+            // Message intro IA
+            const welcomeQ = "Bonjour ! Je suis votre recruteur IA. Pouvez-vous vous présenter en quelques phrases et parler de votre parcours ?";
+            currentQuestion = welcomeQ;
+            addMessage(welcomeQ, welcomeQ, false);
+            speakText(welcomeQ);
+           }   conversationHistory.push({ role: "assistant", content: welcomeQ });
+            
+// Backend WebSocket + raw audio streaming\n            navigator.mediaDevices.getUserMedia({ \n              audio: {\n                sampleRate: 16000,\n                channelCount: 1,\n                echoCancellation: true,\n                noiseSuppression: true\n              } \n            }).then(stream => {\n              audioStream = stream;\n              mediaRecorder = new MediaRecorder(stream, {mimeType: 'audio/webm;codecs=opus'});\n              ws = new WebSocket(WS_URL);\n              ws.onopen = () => {\n                connectionStatusSpan.innerHTML = '<i class="fas fa-circle text-green-400 text-xs"></i> Backend IA connecté';\n                ws.send(JSON.stringify({\n                  type: 'init',\n                  job_role: jobSelect.value,\n                  cv_summary: cvText.value\n                }));\n              };\n              ws.onmessage = async (event) => {\n                const data = JSON.parse(event.data);\n                if(data.type === 'ai_message') {\n                  liveTranscriptSpan.innerText = data.transcript;\n                  if(data.analysis) {\n                    updateScores(data.analysis.intent_score * 10 || 50, data.analysis.comm_score * 10 || 50, data.analysis.summary);\n                  }\n                  if(data.next_question) addMessage(data.next_question, false);\n                  if(data.ai_audio_b64) playAudioB64(data.ai_audio_b64);\n                }\n              };\n              ws.onerror = (err) => {\n                console.error('WS error', err);\n                liveTranscriptSpan.innerText = 'Erreur connexion IA';\n              };\n              mediaRecorder.ondataavailable = (e) => {\n                if (e.data.size > 0 && ws.readyState === WebSocket.OPEN) {\n                  e.data.arrayBuffer().then(buffer => {\n                    const u8 = new Uint8Array(buffer);\n                    const b64 = btoa([ ...u8 ].map(b => String.fromCharCode(b)).join(''));\n                    ws.send(JSON.stringify({type: 'audio_chunk', audio_data: b64}));\n                  });\n                }\n              };\n              mediaRecorder.start(30);\n            }).catch(e => {\n              liveTranscriptSpan.innerText = `Micro erreur: ${e.message}`;\n            });\n        }\n        
+        
+        function stopInterview() {
+            isInterviewActive = false;
+            interviewStarted = false;
+            if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();           
+            if(audioStream) audioStream.getTracks().forEach(track => track.stop());          
+            if(ws) ws.close();            
+            ws = null;            
+            audioStream = null;            
+            mediaRecorder = null;            
+            window.speechSynthesis.cancel();
+
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            startBtn.classList.remove("bg-gray-400", "cursor-not-allowed");
+            startBtn.classList.add("bg-lime-500", "hover:bg-lime-600");
+            stopBtn.classList.remove("bg-red-500", "hover:bg-red-600", "text-white");
+            stopBtn.classList.add("bg-gray-300", "cursor-not-allowed", "text-gray-600");
+            recordingIndicator.classList.add("hidden");
+            connectionStatusSpan.innerHTML = '<i class="fas fa-circle text-gray-400 text-xs"></i> Arrêté';
+            let finalMsg = `🎯 Entretien terminé. Score final : Technique ${currentTechScore}% · Communication ${currentCommScore}%.\nFeedback : ${currentTechScore+currentCommScore > 130 ? "Félicitations, excellente prestation vocale !" : "Entraînez-vous encore pour briller."}`;
+            feedbackP.innerText = finalMsg;
+            addMessage("🔚 L'entretien est terminé. Merci d'avoir participé avec VoxHire!", finalMsg, false);
+            speakText("Merci d'avoir passé l'entretien vocal VoxHire. A bientôt.");
+        }
+        
+        startBtn.addEventListener('click', startInterview);
+        stopBtn.addEventListener('click', stopInterview);
+        
+        // Option: prévenir avant fermeture
+        window.addEventListener('beforeunload', (e) => {
+            if(isInterviewActive) {
+                e.preventDefault();
+                e.returnValue = 'Entretien en cours, êtes-vous sûr?';
+            }
+        });
+        
+        // Initial welcome note
+        updateScores(0,0, "Cliquez sur Démarrer l'entretien pour commencer la simulation vocale.");
+    </script>
+</body>
+</html>

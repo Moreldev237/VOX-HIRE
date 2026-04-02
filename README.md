@@ -1,10 +1,8 @@
 # 🎤 VoxHire — Recrutement Vocale grace a l'IA
 
 ##  Description
-VoxHire est une application d’intelligence artificielle qui simule des entretiens d’embauche en temps réel via la voix.  
-L’utilisateur parle, l’IA analyse ses réponses, pose des questions adaptées et fournit un feedback complet.
-
-
+VoxHire est une application d'intelligence artificielle qui simule des entretiens d'embauche en temps réel via la voix.  
+L'utilisateur parle, l'IA analyse ses réponses, pose des questions adaptées et fournit un feedback complet.
 
 ##  Architecture globale
 
@@ -28,8 +26,6 @@ L’utilisateur parle, l’IA analyse ses réponses, pose des questions adaptée
 ↓
 -🔈 Speaker
 
-
-
 ##  Backend (Django)
 
 ### Stack principale
@@ -39,18 +35,16 @@ L’utilisateur parle, l’IA analyse ses réponses, pose des questions adaptée
 - Redis → cache + broker
 - PostgreSQL → base de données
 - Celery → tâches asynchrones
-
+- **Daphne → Serveur ASGI unifié (HTTP + WebSocket)**
 
 ##  Structure du projet
 backend/
 -users/  Authentification & profils
--interviews/  Sessions d’entretien
+-interviews/  Sessions d'entretien
 - audio/  Gestion du flux audio + VAD
 - ai_engine/  STT, LLM, Intent detection
 -scoring/  Évaluation & feedback
 -realtime/  WebSocket (Channels)
-
-
 
 ##  Fonctionnalités principales
 
@@ -60,9 +54,9 @@ backend/
 - Transcription temps réel (STT)
 
 ### 🧠 IA
-- Simulation d’entretien dynamique
+- Simulation d'entretien dynamique
 - Adaptation des questions selon réponses
-- Détection d’intention et d’émotion
+- Détection d'intention et d'émotion
 
 ### 📊 Évaluation
 - Score technique
@@ -72,7 +66,6 @@ backend/
 ### 🔊 Réponse vocale
 - Génération de voix (TTS)
 - Réponse fluide et naturelle
-
 
 ## 🔄 Flow technique
 
@@ -87,16 +80,32 @@ Client → WebSocket → Django Channels
 → TTS (Kokoro)
 → Audio retour client
 
+## 🚀 Lancement (Daphne uniquement)
+
+**Daphne gère maintenant TOUT : HTTP APIs + WebSockets en un seul serveur !**
+
+```bash
+# Prérequis : Redis & PostgreSQL doivent tourner
+
+# Terminal 1: Redis
+redis-server
+
+# Terminal 2: Daphne (serveur principal ASGI)
+daphne -b 0.0.0.0 -p 8000 VOX_HIRE.asgi:application -v 2
+
+# Terminal 3: Celery worker (tâches async)
+celery -A VOX_HIRE worker -l info
+```
+
+**💡 Astuce : Utilisez tmux ou screen pour lancer en parallèle.**
+
+### Test
+- Admin: http://localhost:8000/admin/
+- API: http://localhost:8000/api/schema/swagger-ui/
+- WebSocket: Via frontend (vox-real.html)
+
 ## 👨‍💻 Auteur
 
-Projet conçu pour construire une IA de recrutement vocale moderne, scalable et temps réel.  
 **Auteur : MORELDEV237**
 
-
-# lancer simultanément
-## Django HTTP → python manage.py runserver
-## ASGI WebSocket → uvicorn VOX_HIRE.asgi:application --reload
-## Celery worker → celery -A VOX_HIRE worker -l info
-## Redis → redis-server
-
-**💡 Astuce : tu peux utiliser tmux ou screen pour tout garder en parallèle.**
+*Projet optimisé pour Daphne ASGI uniquement.*
